@@ -17,7 +17,7 @@ const app = async () => (await api('GET', `/v1/apps?filter[bundleId]=${BUNDLE_ID
 if (mode == 'hazirla') {
   let ids; try { ids = (await api('GET', `/v1/bundleIds?filter[identifier]=${BUNDLE_ID}`)).data; } catch (e) { die(e.status == 401 ? 'Apple anahtarı kabul etmedi: ASC_KEY_P8 ile Key ID eşleşmiyor olabilir' : e.message); }
   if (!ids.some(x => x.attributes.identifier == BUNDLE_ID)) { await api('POST', '/v1/bundleIds', { data: { type: 'bundleIds', attributes: { identifier: BUNDLE_ID, name: 'Son Siper', platform: 'IOS' } } }); console.log('Uygulama kimliği oluşturuldu'); } else console.log('Uygulama kimliği var');
-  const a = await app(); if (!a) die(`App Store Connect'te ${BUNDLE_ID} için uygulama yok`); console.log('Uygulama kaydı var:', a.attributes.name);
+  const a = await app(); if (!a) { const q = o => /son|sniper|siper/i.test(o); for (const x of (await api('GET', '/v1/apps?limit=200')).data) if (q(x.attributes.name + x.attributes.bundleId)) console.log('Benzer uygulama:', x.attributes.name, x.attributes.bundleId); for (const x of (await api('GET', '/v1/bundleIds?limit=200')).data) if (q(x.attributes.name + x.attributes.identifier)) console.log('Benzer kimlik:', x.attributes.name, x.attributes.identifier); } if (!a) die(`App Store Connect'te ${BUNDLE_ID} için uygulama yok`); console.log('Uygulama kaydı var:', a.attributes.name);
 } else {
   const a = await app(), rel = (type, id) => ({ data: [{ type, id }] });
   let build; for (let i = 0; i < 50 && !build; i++) { build = (await api('GET', `/v1/builds?filter[app]=${a.id}&filter[version]=${no}&limit=5`)).data.find(x => x.attributes.processingState != 'PROCESSING'); if (!build) await new Promise(r => setTimeout(r, 20000)); }
