@@ -2,7 +2,7 @@ name: TestFlight
 on:
   push:
     branches: [main]
-    paths: ['www/**', 'scripts/build-ios.sh', 'assets/**', 'surum.txt', 'package.json', 'capacitor.config.json', '.github/workflows/testflight.yml']
+    paths: ['surum.txt', 'admob.txt', 'tetik.txt']
   workflow_dispatch:
 permissions:
   contents: read

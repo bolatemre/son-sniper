@@ -1,0 +1,47 @@
+name: Simulator
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/simulator.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  sim:
+    runs-on: macos-15-intel
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Derle, aç, görüntü al
+        env:
+          ADMOB_APP_ID: ca-app-pub-3940256099942544~1458002511
+        run: |
+          set -euo pipefail
+          sed -i '' '1i\
+          window.__reklamTest=true;
+          ' www/kopru.js
+          cat >> www/kopru.js <<'JS'
+          (() => { const C=window.Capacitor; try { const A=C.Plugins.AdMob; A.trackingAuthorizationStatus=async()=>({status:'denied'}); } catch(e){ console.log('SIM yama', e.message); }
+            addEventListener('error',e=>console.log('SIM HATA',e.message,e.filename,e.lineno)); let n=0;
+            setInterval(()=>{ n++; console.log('SIM',n,location.pathname,document.documentElement.lang,'hazir',!!(window.__g&&document.querySelector('#load')?.hidden),'reklam',!!window.__ads?.ready?.(),innerWidth+'x'+innerHeight); if(n==12&&window.__ads?.ready()) window.__ads.reward().then(r=>console.log('SIM ODUL',r)); },5000); })();
+          JS
+          bash scripts/proje.sh
+          D=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];c=[(k,x['name'],x['udid']) for k,v in d.items() if 'iOS' in k for x in v if x['name'].startswith('iPhone') and 'Pro' in x['name']];c.sort();print(c[-1][2]);print(c[-1],file=sys.stderr)")
+          xcrun simctl boot "$D"; xcrun simctl bootstatus "$D" -b | tail -1
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -destination "id=$D" -derivedDataPath dd build CODE_SIGNING_ALLOWED=NO PRODUCT_BUNDLE_IDENTIFIER=com.sonsniper.app TARGETED_DEVICE_FAMILY=1 IPHONEOS_DEPLOYMENT_TARGET=16.4 | tail -5
+          xcrun simctl install "$D" dd/Build/Products/Debug-iphonesimulator/App.app
+          mkdir -p cikti; (xcrun simctl launch --console-pty "$D" com.sonsniper.app > cikti/log.txt 2>&1 &)
+          for t in 1 2 3 4 5 6 7; do sleep 14; xcrun simctl io "$D" screenshot --type=jpeg cikti/$t.jpg >/dev/null 2>&1 || true; done
+          grep -aE "SIM|crash|Terminat|Error|rror" cikti/log.txt | cut -c1-300 | tail -60
+          xcrun simctl spawn "$D" launchctl list | grep -i sonsniper || echo "UYGULAMA KAPANMIŞ"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cikti
+          path: cikti

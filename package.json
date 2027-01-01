@@ -5,11 +5,14 @@
   "description": "Son Sniper: telefonda oynanan birinci şahıs savaş oyunu",
   "dependencies": {
     "@capacitor/core": "^8.5.2",
-    "@capacitor/ios": "^8.5.2"
+    "@capacitor/ios": "^8.5.2",
+    "@capacitor-community/admob": "^8.1.0"
   },
   "devDependencies": {
     "@capacitor/cli": "^8.5.2",
     "@capacitor/assets": "^3.0.5"
   },
-  "engines": { "node": ">=22" }
+  "engines": {
+    "node": ">=22"
+  }
 }
