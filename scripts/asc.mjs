@@ -24,6 +24,8 @@ if (mode == 'hazirla') {
   const ACIK = ['PREPARE_FOR_SUBMISSION', 'DEVELOPER_REJECTED', 'REJECTED', 'METADATA_REJECTED', 'INVALID_BINARY'];
   const infos = (await api('GET', `/v1/apps/${a.id}/appInfos`)).data, info = infos.find(i => !/READY_FOR/.test(i.attributes.state || i.attributes.appStoreState)) || infos[0];
   const vers = (await api('GET', `/v1/apps/${a.id}/appStoreVersions?filter[platform]=IOS&limit=20`)).data; console.log('Sürümler:', vers.map(v => v.attributes.versionString + ' ' + v.attributes.appStoreState).join(', '));
+  for (const r of (await api('GET', `/v1/reviewSubmissions?filter[app]=${a.id}&filter[platform]=IOS&limit=20`)).data) console.log('Gönderim:', r.attributes.state, r.attributes.submittedDate || '-');
+  if (mode == 'gonder' && vers.some(v => /WAITING_FOR_REVIEW|IN_REVIEW/.test(v.attributes.appStoreState))) { console.log('ZATEN İNCELEMEDE'); process.exit(0); }
   let ver = vers.find(v => ACIK.includes(v.attributes.appStoreState)); if (!ver) ver = (await api('POST', '/v1/appStoreVersions', { data: { type: 'appStoreVersions', attributes: { platform: 'IOS', versionString: SUR }, relationships: { app: { data: { type: 'apps', id: a.id } } } } })).data;
   if (mode == 'magaza') {
     await adim('Sürüm ve telif', () => api('PATCH', `/v1/appStoreVersions/${ver.id}`, { data: { type: 'appStoreVersions', id: ver.id, attributes: { versionString: SUR, copyright: T.telif, releaseType: 'AFTER_APPROVAL' } } }));
@@ -57,6 +59,7 @@ if (mode == 'hazirla') {
     await adim('Sürümü gönderime ekle', async () => { if ((await api('GET', `/v1/reviewSubmissions/${rs.id}/items`)).data.length) return; await api('POST', '/v1/reviewSubmissionItems', { data: { type: 'reviewSubmissionItems', relationships: { reviewSubmission: { data: { type: 'reviewSubmissions', id: rs.id } }, appStoreVersion: { data: { type: 'appStoreVersions', id: ver.id } } } } }); });
     if (!hata) await adim('İNCELEMEYE GÖNDER', () => api('PATCH', `/v1/reviewSubmissions/${rs.id}`, { data: { type: 'reviewSubmissions', id: rs.id, attributes: { submitted: true } } }));
   }
+  if (mode == 'gonder') { const v = (await api('GET', `/v1/appStoreVersions/${ver.id}`)).data, d = (await api('GET', `/v1/appStoreVersions/${ver.id}/build`)).data; console.log('Son durum:', v.attributes.versionString, v.attributes.appStoreState, 'derleme', d?.attributes.version); }
   console.log(son.join('\n')); if (hata) process.exit(1);
 } else if (mode == 'durum') {
   const giz = m => (m || '?').replace(/^(.).*(.)@(.).*$/, '$1***$2@$3***'), a = await app();
