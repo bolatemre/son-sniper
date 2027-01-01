@@ -21,6 +21,11 @@ xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -de
   PRODUCT_BUNDLE_IDENTIFIER=$BUNDLE_ID TARGETED_DEVICE_FAMILY=1 IPHONEOS_DEPLOYMENT_TARGET=16.4 MARKETING_VERSION=$SURUM CURRENT_PROJECT_VERSION=$BUILD_NUMBER
 echo "::endgroup::"
 
+# Gömülü çerçeveler imzasız kalırsa dışa aktarma onları atlar; geçici imza atılır, dışa aktarırken gerçek imzayla değişir
+APPDIR="$TMP/App.xcarchive/Products/Applications/App.app"
+find "$APPDIR/Frameworks" -maxdepth 1 \( -name '*.framework' -o -name '*.dylib' \) -exec codesign --force --sign - {} \;
+codesign --force --sign - "$APPDIR"
+
 cat > "$TMP/export.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
