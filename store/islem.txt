@@ -1,1 +1,1 @@
-magaza:2
+magaza:3
