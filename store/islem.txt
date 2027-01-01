@@ -1,1 +1,1 @@
-gonder:2
+magaza:4
