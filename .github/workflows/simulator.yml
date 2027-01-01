@@ -27,9 +27,9 @@ jobs:
           window.__reklamTest=true;
           ' www/kopru.js
           cat >> www/kopru.js <<'JS'
-          (() => { const C=window.Capacitor; try { const A=C.Plugins.AdMob; A.trackingAuthorizationStatus=async()=>({status:'denied'}); } catch(e){ console.log('SIM yama', e.message); }
+          (() => { const C=window.Capacitor; try { const A=C.Plugins.AdMob; A.trackingAuthorizationStatus=async()=>({status:'denied'}); A.requestConsentInfo=async()=>({status:'NOT_REQUIRED',canRequestAds:true}); } catch(e){ console.log('SIM yama', e.message); }
             addEventListener('error',e=>console.log('SIM HATA',e.message,e.filename,e.lineno)); let n=0;
-            setInterval(()=>{ n++; console.log('SIM',n,location.pathname,document.documentElement.lang,'hazir',!!(window.__g&&document.querySelector('#load')?.hidden),'reklam',!!window.__ads?.ready?.(),innerWidth+'x'+innerHeight); if(n==12&&window.__ads?.ready()) window.__ads.reward().then(r=>console.log('SIM ODUL',r)); },5000); })();
+            setInterval(()=>{ n++; console.log('SIM',n,location.pathname,document.documentElement.lang,'hazir',!!(window.__g&&document.querySelector('#load')?.hidden),'reklam',!!window.__ads?.ready?.(),innerWidth+'x'+innerHeight); if(n==8&&window.__g){const c=document.createElement('canvas');c.width=c.height=8;__g.draw();const x=c.getContext('2d');x.drawImage(__g.ren.domElement,0,0,8,8);console.log('SIM RENK',__g.ren.getContext().getError(),Array.from(x.getImageData(0,0,8,8).data).slice(0,48).join(','));} if(n==12&&window.__ads?.ready()) window.__ads.reward().then(r=>console.log('SIM ODUL',r)); },5000); })();
           JS
           bash scripts/proje.sh
           D=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];c=[(k,x['name'],x['udid']) for k,v in d.items() if 'iOS' in k for x in v if x['name'].startswith('iPhone') and 'Pro' in x['name']];c.sort();print(c[-1][2]);print(c[-1],file=sys.stderr)")
@@ -39,7 +39,7 @@ jobs:
           mkdir -p cikti; (xcrun simctl launch --console-pty "$D" com.sonsniper.app > cikti/log.txt 2>&1 &)
           for t in 1 2 3 4 5 6 7; do sleep 14; xcrun simctl io "$D" screenshot --type=jpeg cikti/$t.jpg >/dev/null 2>&1 || true; done
           grep -avE "SIM [0-9]*[1-9] " cikti/log.txt | cut -c1-400 | head -120; grep -a "SIM" cikti/log.txt | tail -12
-          for t in 2 6 7; do sips -Z 760 -s formatOptions 45 cikti/$t.jpg --out k$t.jpg >/dev/null; echo "RESIM$t $(base64 -i k$t.jpg | tr -d '\n')"; done
+          for t in 4 5 6 7; do sips -Z 760 -s formatOptions 45 cikti/$t.jpg --out k$t.jpg >/dev/null; echo "RESIM$t $(base64 -i k$t.jpg | tr -d '\n')"; done
           xcrun simctl spawn "$D" launchctl list | grep -i sonsniper || echo "UYGULAMA KAPANMIŞ"
       - uses: actions/upload-artifact@v4
         if: always()
