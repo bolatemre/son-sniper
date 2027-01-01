@@ -27,7 +27,6 @@ cat >> ios/App/App/AppDelegate.swift <<'SWIFT'
 
 class OyunViewController: CAPBridgeViewController {
     override var prefersStatusBarHidden: Bool { return true }
-    override var prefersHomeIndicatorAutoHidden: Bool { return false }
     override var preferredScreenEdgesDeferringSystemGestures: UIRectEdge { return .all }
     override func capacitorDidLoad() {
         webView?.scrollView.isScrollEnabled = false
