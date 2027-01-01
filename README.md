@@ -1,4 +1,4 @@
-# Son Siper
+# Son Sniper
 Telefonda oynanan birinci şahıs savaş oyunu (iPhone).
 
 - `www/`: oyunun kendisi, internetsiz çalışır

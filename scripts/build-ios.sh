@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Son Siper: iPhone derlemesi ve TestFlight yüklemesi
+# Son Sniper: iPhone derlemesi ve TestFlight yüklemesi
 set -euo pipefail
-export TEAM_ID=Z5ZU32M6W4 ASC_KEY_ID=24S6H5YQ66 ASC_ISSUER_ID=ab9b64ae-e251-4e02-b25f-e51f11fccc2d BUNDLE_ID=com.bolatemre.sonsiper
+export TEAM_ID=Z5ZU32M6W4 ASC_KEY_ID=24S6H5YQ66 ASC_ISSUER_ID=ab9b64ae-e251-4e02-b25f-e51f11fccc2d BUNDLE_ID=com.sonsniper.app
 BUILD_NUMBER="${BUILD_NUMBER:-1}"; SURUM="$(tr -d ' \n\r' < surum.txt)"; TMP="${RUNNER_TEMP:-/tmp}"
 xcodebuild -version
 

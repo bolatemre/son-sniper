@@ -1,6 +1,6 @@
 {
-  "appId": "com.bolatemre.sonsiper",
-  "appName": "Son Siper",
+  "appId": "com.sonsniper.app",
+  "appName": "Son Sniper",
   "webDir": "www",
   "backgroundColor": "#14181a",
   "ios": { "contentInset": "never", "scrollEnabled": false, "backgroundColor": "#14181a" }
