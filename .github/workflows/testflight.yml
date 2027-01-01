@@ -1,0 +1,26 @@
+name: TestFlight
+on:
+  push:
+    branches: [main]
+    paths: ['www/**', 'scripts/**', 'assets/**', 'surum.txt', 'package.json', 'capacitor.config.json', '.github/workflows/testflight.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: testflight
+jobs:
+  ios:
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Derle ve TestFlight'a gönder
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          BUILD_NUMBER: ${{ github.run_number }}
+        run: bash scripts/build-ios.sh

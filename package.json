@@ -1,0 +1,15 @@
+{
+  "name": "son-siper",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Son Siper: telefonda oynanan birinci şahıs savaş oyunu",
+  "dependencies": {
+    "@capacitor/core": "^8.5.2",
+    "@capacitor/ios": "^8.5.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.5.2",
+    "@capacitor/assets": "^3.0.5"
+  },
+  "engines": { "node": ">=22" }
+}
