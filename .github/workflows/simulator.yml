@@ -38,7 +38,8 @@ jobs:
           xcrun simctl install "$D" dd/Build/Products/Debug-iphonesimulator/App.app
           mkdir -p cikti; (xcrun simctl launch --console-pty "$D" com.sonsniper.app > cikti/log.txt 2>&1 &)
           for t in 1 2 3 4 5 6 7; do sleep 14; xcrun simctl io "$D" screenshot --type=jpeg cikti/$t.jpg >/dev/null 2>&1 || true; done
-          grep -aE "SIM|crash|Terminat|Error|rror" cikti/log.txt | cut -c1-300 | tail -60
+          grep -avE "SIM [0-9]*[1-9] " cikti/log.txt | cut -c1-400 | head -120; grep -a "SIM" cikti/log.txt | tail -12
+          for t in 2 6 7; do sips -Z 760 -s formatOptions 45 cikti/$t.jpg --out k$t.jpg >/dev/null; echo "RESIM$t $(base64 -i k$t.jpg | tr -d '\n')"; done
           xcrun simctl spawn "$D" launchctl list | grep -i sonsniper || echo "UYGULAMA KAPANMIŞ"
       - uses: actions/upload-artifact@v4
         if: always()
